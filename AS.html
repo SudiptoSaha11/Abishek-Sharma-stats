@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abhishek Sharma - Statistical Analysis Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+
+        :root {
+            --primary-orange: #FF8C00;
+            --dark-orange: #FF6B00;
+            --bright-purple: #8B00FF;
+            --deep-black: #0A0A0A;
+            --card-black: #1A1A1A;
+            --border-gray: #2A2A2A;
+            --text-white: #FFFFFF;
+            --text-gray: #B0B0B0;
+            --accent-green: #00FF88;
+            --accent-red: #FF4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--deep-black);
+            color: var(--text-white);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .slide-wrapper {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0.5rem;
+        }
+
+        .slide {
+            width: 96vw;
+            height: 75vh;
+            max-height: 75vh;
+            background: var(--card-black);
+            border-radius: 16px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(255, 140, 0, 0.3);
+            border: 2px solid var(--border-gray);
+            overflow: hidden;
+        }
+
+        .slide.active {
+            display: flex;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .bottom-photo-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 2.4rem;             /* Spacing between image boxes */
+    padding: 2.2rem 0 0.7rem 0; /* More padding to push images further down */
+}
+
+.photo-placeholder {
+    width: 150px;
+    height: 150px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #222, #333);
+    border: 3px dashed #FF8C00;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FF8C00;
+    font-size: 1.15rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    flex-direction: column;
+    transition: box-shadow 0.3s, background 0.3s;
+    box-shadow: 0 2px 10px #0008;
+}
+.photo-placeholder:hover {
+    box-shadow: 0 0 14px 2px #ff8c0066;
+    background: #191919;
+}
+
+.photo-image {
+    width: 150px;
+    height: 150px;
+    border-radius: 18px;
+    border: 3px solid #FF8C00;
+    object-fit: cover;
+    object-position: center;
+    background: #222;
+    flex-shrink: 0;
+    transition: box-shadow 0.3s, transform 0.3s;
+    box-shadow: 0 2px 10px #0008;
+    display: block;
+}
+.photo-image:hover {
+    box-shadow: 0 0 18px 2px #ff8c0066;
+    transform: scale(1.04);
+}
+.bottom-photo-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 2.4rem;
+    padding: 2.2rem 0 0.7rem 0;
+}
+
+
+
+        .slide-header {
+            background: linear-gradient(135deg, var(--bright-purple) 0%, var(--primary-orange) 100%);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary-orange);
+            flex-shrink: 0;
+        }
+
+        .slide-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-white);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .slide-number {
+            font-size: 1rem;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+        }
+
+        .slide-content {
+            flex: 1;
+            padding: 0.7rem 1.3rem;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.7rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .section-card {
+            background: var(--deep-black);
+            border: 2px solid var(--border-gray);
+            border-radius: 10px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            flex: 1;
+        }
+
+        .section-card:hover {
+            border-color: var(--primary-orange);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 140, 0, 0.2);
+        }
+
+        .section-header {
+            background: var(--bright-purple);
+            color: var(--text-white);
+            padding: 0.6rem 1rem;
+            margin: -1rem -1rem 0.8rem -1rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 8px 8px 0 0;
+            flex-shrink: 0;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .data-table th {
+            background: var(--primary-orange);
+            color: var(--deep-black);
+            padding: 0.5rem 0.6rem;
+            text-align: left;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .data-table td {
+            padding: 0.5rem 0.6rem;
+            border-bottom: 1px solid var(--border-gray);
+            font-size: 0.8rem;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: rgba(255, 140, 0, 0.05);
+        }
+
+        .data-table tr:hover {
+            background: rgba(255, 140, 0, 0.1);
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--border-gray), var(--deep-black));
+            padding: 0.7rem;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary-orange);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-gray);
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-value {
+            color: var(--primary-orange);
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        .chart-wrapper {
+            background: var(--deep-black);
+            padding: 0.5rem;
+            border-radius: 10px;
+            border: 2px solid var(--border-gray);
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            height: 220px;
+            max-height: 220px;
+        }
+
+        .chart-wrapper canvas {
+            height: 200px !important;
+            max-height: 200px !important;
+        }
+
+        .nav-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(10, 10, 10, 0.95), transparent);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: var(--primary-orange);
+            color: var(--deep-black);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--dark-orange);
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 140, 0, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background: var(--border-gray);
+            color: var(--text-gray);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .nav-info {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .title-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, var(--deep-black) 0%, var(--card-black) 50%, var(--deep-black) 100%);
+            padding: 2rem;
+        }
+
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary-orange), var(--bright-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--text-gray);
+            font-weight: 300;
+            margin-bottom: 2rem;
+        }
+
+        .highlight {
+            color: var(--primary-orange);
+            font-weight: 700;
+        }
+
+        .positive {
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        .negative {
+            color: var(--accent-red);
+            font-weight: 700;
+        }
+
+        .scrollable {
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .scrollable::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scrollable::-webkit-scrollbar-track {
+            background: var(--deep-black);
+        }
+
+        .scrollable::-webkit-scrollbar-thumb {
+            background: var(--primary-orange);
+            border-radius: 3px;
+        }
+
+        @media (max-width: 1024px) {
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .main-title {
+                font-size: 2.2rem;
+            }
+
+            .slide-title {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-wrapper">
+        <!-- Slides Container -->
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="nav-controls">
+        <button id="prevBtn" class="nav-btn">← Previous</button>
+        <div id="navInfo" class="nav-info">Slide 1 of 7</div>
+        <button id="nextBtn" class="nav-btn">Next →</button>
+    </div>
+
+    <script>
+        const slidesData = [
+            // SLIDE 1: Title
+            {
+                id: 1,
+                type: 'title',
+                content: `
+                    <div class="title-slide">
+    <h1 class="main-title">ABHISHEK SHARMA</h1>
+    <p class="subtitle">Statistical Performance Analysis (2023-2025)</p>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 800px; margin: 0 auto;">
+        <div class="stat-box">
+            <div class="stat-label">IPL 2024 Strike Rate</div>
+            <div class="stat-value">204.21</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">World T20I Ranking</div>
+            <div class="stat-value">#1</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Asia Cup 2025 Runs</div>
+            <div class="stat-value">314</div>
+        </div>
+    </div>
+    <div class="bottom-photo-row">
+    <img src="images/AB1.jpg" alt="Photo 1" class="photo-image">
+    <img src="images/AB2.jpg" alt="Photo 2" class="photo-image">
+    <img src="images/AB3.jpg" alt="Photo 3" class="photo-image">
+    <img src="images/AB4.jpg" alt="Photo 4" class="photo-image">
+    <img src="images/AB5.jpg" alt="Photo 5" class="photo-image">
+    <img src="images/AB6.jpg" alt="Photo 6" class="photo-image">
+    <img src="images/AB7.jpg" alt="Photo 7" class="photo-image">
+</div>
+
+</div>
+
+                `
+            },
+            // SLIDE 2: Player Overview
+            {
+                id: 2,
+                title: 'Player Overview',
+                content: `
+                    <div class="grid-2">
+                        <div class="section-card">
+                            <div class="section-header">Basic Information</div>
+                            <table class="data-table">
+                                <tr><td style="font-weight: 600;">Full Name</td><td>Abhishek Sharma</td></tr>
+                                <tr><td style="font-weight: 600;">Born</td><td>September 4, 2000 (Amritsar)</td></tr>
+                                <tr><td style="font-weight: 600;">Role</td><td>Opening Batter</td></tr>
+                                <tr><td style="font-weight: 600;">Batting</td><td>Left-handed</td></tr>
+                                <tr><td style="font-weight: 600;">Bowling</td><td>Left-arm Orthodox</td></tr>
+                                <tr><td style="font-weight: 600;">IPL Team</td><td><span class="highlight">Sunrisers Hyderabad</span></td></tr>
+                            </table>
+                        </div>
+                        <div class="section-card">
+                            <div class="section-header">Career Highlights</div>
+                            <div class="stat-box">
+                                <div class="stat-label">Current T20I Ranking</div>
+                                <div class="stat-value">World No. 1</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Highest IPL Score</div>
+                                <div class="stat-value">141* (55 balls)</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">IPL 2024 Sixes</div>
+                                <div class="stat-value">42 (Most)</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Asia Cup 2025</div>
+                                <div class="stat-value">Player of Tournament</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 3: Career Evolution
+            {
+                id: 3,
+                title: 'Career Evolution - The SMAT 2023 Turning Point',
+                content: `
+                    <div class="grid-2">
+                        <div class="section-card">
+                            <div class="section-header">Performance Transformation</div>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Metric</th>
+                                        <th>Before SMAT 2023</th>
+                                        <th>From SMAT 2023</th>
+                                        <th>Change</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight: 600;">Matches</td>
+                                        <td>31</td>
+                                        <td>17</td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Average</td>
+                                        <td>32.36</td>
+                                        <td class="highlight">46.25</td>
+                                        <td class="positive">+42.9%</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Strike Rate</td>
+                                        <td>134.83</td>
+                                        <td class="highlight">200.00</td>
+                                        <td class="positive">+48.3%</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Centuries</td>
+                                        <td>1</td>
+                                        <td class="highlight">3</td>
+                                        <td class="positive">+200%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(255,140,0,0.1); border-left: 4px solid var(--primary-orange); border-radius: 4px;">
+                                <p style="font-size: 0.95rem; line-height: 1.6;">
+                                    <strong class="highlight">Key Insight:</strong> Opening position for Punjab in SMAT 2023 revolutionized his career. Strike rate jumped by <span class="positive">65.17 points</span>, showcasing true aggressive potential.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="section-card">
+                            <div class="section-header">Strike Rate Progression</div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart1"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 4: IPL 2024 - The Challenge
+            {
+                id: 4,
+                title: 'IPL 2024 - High Impact with Exposed Vulnerability',
+                content: `
+                    <div class="grid-2">
+                        <div class="section-card">
+                            <div class="section-header">IPL 2024 Season Performance</div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div class="stat-box">
+                                    <div class="stat-label">Strike Rate</div>
+                                    <div class="stat-value">204.21</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-label">Average</div>
+                                    <div class="stat-value">32.26</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-label">Total Runs</div>
+                                    <div class="stat-value">484</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-label">Sixes</div>
+                                    <div class="stat-value">42</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(139,0,255,0.1); border-left: 4px solid var(--bright-purple); border-radius: 4px;">
+                                <p style="font-size: 0.95rem; line-height: 1.6;">
+                                    <strong class="highlight">Historic Achievement:</strong> First player ever to score 400+ runs without facing 30 or more balls in any single innings during an entire IPL season.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="section-card">
+                            <div class="section-header" style="background: var(--accent-red);">The Hard Length Weakness (6-8m)</div>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Metric</th>
+                                        <th>Value</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight: 600;">Balls Faced</td>
+                                        <td>47</td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Runs Scored</td>
+                                        <td>41</td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Dismissals</td>
+                                        <td>4</td>
+                                        <td class="negative">High</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Average</td>
+                                        <td class="negative">10.30</td>
+                                        <td class="negative">Critical</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Strike Rate</td>
+                                        <td class="negative">87.20</td>
+                                        <td class="negative">Poor</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,68,68,0.1); border-left: 4px solid var(--accent-red); border-radius: 4px;">
+                                <p style="font-size: 0.9rem; color: var(--accent-red); font-weight: 600;">
+                                    ⚠️ Second-worst average among top batters against pace on hard length (6-8m from batting crease)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 5: The Transformation
+            {
+                id: 5,
+                title: 'The Transformation - Converting Weakness to Strength',
+                content: `
+                    <div class="grid-2">
+                        <div class="section-card">
+                            <div class="section-header" style="background: var(--accent-green);">2025 T20Is - Hard Length Mastery</div>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Metric</th>
+                                        <th>IPL 2024</th>
+                                        <th>T20I 2025</th>
+                                        <th>Change</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight: 600;">Balls Faced</td>
+                                        <td>47</td>
+                                        <td>31</td>
+                                        <td>-34%</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Runs Scored</td>
+                                        <td>41</td>
+                                        <td class="positive">73</td>
+                                        <td class="positive">+78%</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Dismissals</td>
+                                        <td>4</td>
+                                        <td class="positive">2</td>
+                                        <td class="positive">-50%</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Average</td>
+                                        <td class="negative">10.30</td>
+                                        <td class="positive">36.50</td>
+                                        <td class="positive">+254%</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 600;">Strike Rate</td>
+                                        <td class="negative">87.20</td>
+                                        <td class="positive">235.50</td>
+                                        <td class="positive">+170%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(0,255,136,0.1); border-left: 4px solid var(--accent-green); border-radius: 4px;">
+                                <p style="font-size: 0.95rem; line-height: 1.6;">
+                                    <strong class="positive">Strategy:</strong> Standing deep in crease or stepping down the track to re-define the 6-8m delivery zone. Result: Highest strike rate among all players in recent T20Is.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="section-card">
+                            <div class="section-header">Comparative Analysis</div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart2"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 6: Asia Cup 2025 & Records
+            {
+                id: 6,
+                title: 'Asia Cup 2025 & International Dominance',
+                content: `
+                    <div class="grid-3">
+                        <div class="section-card">
+                            <div class="section-header">Asia Cup 2025 Record</div>
+                            <div class="stat-box">
+                                <div class="stat-label">Total Runs</div>
+                                <div class="stat-value">314</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Average</div>
+                                <div class="stat-value">44.45</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Strike Rate</div>
+                                <div class="stat-value">200+</div>
+                            </div>
+                            <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,140,0,0.1); border-radius: 8px;">
+                                <p style="font-size: 0.9rem; font-weight: 600; color: var(--primary-orange);">
+                                    🏆 Player of the Tournament<br>
+                                    🥇 Most runs in T20 Asia Cup edition (surpassed Rizwan & Kohli)
+                                </p>
+                            </div>
+                        </div>
+                        <div class="section-card">
+                            <div class="section-header">IPL Records (2025)</div>
+                            <div class="stat-box">
+                                <div class="stat-label">Highest Score</div>
+                                <div class="stat-value">141*</div>
+                            </div>
+                            <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(139,0,255,0.1); border-radius: 6px; font-size: 0.85rem; line-height: 1.5;">
+                                <p><strong class="highlight">Record:</strong> Highest individual score by an Indian in IPL history</p>
+                                <p style="margin-top: 0.5rem;"><strong class="highlight">Achievement:</strong> Third-highest overall in IPL</p>
+                                <p style="margin-top: 0.5rem;"><strong class="highlight">Match:</strong> vs Punjab Kings (55 balls)</p>
+                                <p style="margin-top: 0.5rem;"><strong class="highlight">Impact:</strong> 2nd highest successful chase in IPL (246)</p>
+                            </div>
+                        </div>
+                        <div class="section-card">
+                            <div class="section-header">England Series 2025</div>
+                            <div class="stat-box">
+                                <div class="stat-label">Total Runs</div>
+                                <div class="stat-value">279</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Average</div>
+                                <div class="stat-value">55.80</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Strike Rate</div>
+                                <div class="stat-value">219.6</div>
+                            </div>
+                            <div style="margin-top: 1rem; padding: 1rem; background: rgba(0,255,136,0.1); border-radius: 8px;">
+                                <p style="font-size: 0.9rem; font-weight: 600; color: var(--accent-green);">
+                                    Peak performance cementing place as India's premier T20 opener
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            // SLIDE 7: Conclusion
+            {
+                id: 7,
+                title: 'Conclusion - Elite Status & Future Outlook',
+                content: `
+                    <div class="grid-2">
+                        <div class="section-card">
+                            <div class="section-header">Career Milestones</div>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Year</th>
+                                        <th>Achievement</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="highlight">2018</td><td>IPL Debut - Delhi Capitals</td></tr>
+                                    <tr><td class="highlight">2019</td><td>Joined Sunrisers Hyderabad</td></tr>
+                                    <tr><td class="highlight">2023</td><td>SMAT 2nd highest run-scorer (485 @ 192.46 SR)</td></tr>
+                                    <tr><td class="highlight">2024</td><td>T20I Debut vs Zimbabwe</td></tr>
+                                    <tr><td class="highlight">2024</td><td>IPL Most Sixes Award (42)</td></tr>
+                                    <tr><td class="highlight">2025</td><td>First Indian to score 141 in IPL</td></tr>
+                                    <tr><td class="highlight">2025</td><td>Asia Cup Player of Tournament</td></tr>
+                                    <tr><td class="highlight">2025</td><td>World No. 1 T20I Batter</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="section-card">
+                            <div class="section-header">Elite Attributes</div>
+                            <div class="scrollable" style="padding: 1rem;">
+                                <h3 style="color: var(--primary-orange); font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem;">What Makes Him Special</h3>
+                                <div style="display: grid; gap: 1rem;">
+                                    <div style="padding: 1rem; background: rgba(255,140,0,0.1); border-left: 4px solid var(--primary-orange); border-radius: 6px;">
+                                        <strong style="color: var(--primary-orange);">Elite Acceleration:</strong>
+                                        <p style="margin-top: 0.5rem; font-size: 0.95rem;">Sustained strike rate above 200 across multiple formats</p>
+                                    </div>
+                                    <div style="padding: 1rem; background: rgba(139,0,255,0.1); border-left: 4px solid var(--bright-purple); border-radius: 6px;">
+                                        <strong style="color: var(--bright-purple);">Adaptability Quotient:</strong>
+                                        <p style="margin-top: 0.5rem; font-size: 0.95rem;">Proven capacity to diagnose and resolve critical weaknesses</p>
+                                    </div>
+                                    <div style="padding: 1rem; background: rgba(0,255,136,0.1); border-left: 4px solid var(--accent-green); border-radius: 6px;">
+                                        <strong style="color: var(--accent-green);">Mental Resilience:</strong>
+                                        <p style="margin-top: 0.5rem; font-size: 0.95rem;">Fearless aggressive mindset under pressure situations</p>
+                                    </div>
+                                    <div style="padding: 1rem; background: rgba(255,140,0,0.1); border-left: 4px solid var(--primary-orange); border-radius: 6px;">
+                                        <strong style="color: var(--primary-orange);">Power Hitting:</strong>
+                                        <p style="margin-top: 0.5rem; font-size: 0.95rem;">Clean ball striker with exceptional bat speed</p>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(255,140,0,0.2), rgba(139,0,255,0.2)); border-radius: 12px; text-align: center;">
+                                    <p style="font-size: 1.3rem; font-weight: 700; color: var(--primary-orange);">
+                                        A resilient and reliable asset for sustained high-intensity T20 success
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        let currentSlide = 0;
+        const totalSlides = slidesData.length;
+        let charts = [];
+
+        function renderSlide(index) {
+            const wrapper = document.querySelector('.slide-wrapper');
+            const slide = slidesData[index];
+
+            let slideHTML = '';
+
+            if (slide.type === 'title') {
+                slideHTML = `
+                    <div class="slide active">
+                        ${slide.content}
+                    </div>
+                `;
+            } else {
+                slideHTML = `
+                    <div class="slide active">
+                        <div class="slide-header">
+                            <div class="slide-title">${slide.title}</div>
+                            <div class="slide-number">${slide.id} / ${totalSlides}</div>
+                        </div>
+                        <div class="slide-content">
+                            ${slide.content}
+                        </div>
+                    </div>
+                `;
+            }
+
+            wrapper.innerHTML = slideHTML;
+            updateNavigation();
+            renderCharts(index);
+        }
+
+        function renderCharts(slideIndex) {
+            // Destroy previous charts
+            charts.forEach(chart => chart.destroy());
+            charts = [];
+
+            // Chart 1: Strike Rate Evolution (Slide 3)
+            if (slideIndex === 2) {
+                const ctx = document.getElementById('chart1');
+                if (ctx) {
+                    const chart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Pre-SMAT 2023', 'Post-SMAT 2023', 'IPL 2024', 'England 2025'],
+                            datasets: [{
+                                label: 'Strike Rate',
+                                data: [134.83, 200.00, 204.21, 219.60],
+                                borderColor: '#FF8C00',
+                                backgroundColor: 'rgba(255, 140, 0, 0.1)',
+                                tension: 0.4,
+                                borderWidth: 3,
+                                pointRadius: 6,
+                                pointBackgroundColor: '#FF8C00',
+                                pointBorderColor: '#FFF',
+                                pointBorderWidth: 2,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: {
+                                        color: '#FFFFFF',
+                                        font: { size: 14, weight: 'bold' }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                    ticks: {
+                                        color: '#B0B0B0',
+                                        font: { size: 12 }
+                                    }
+                                },
+                                x: {
+                                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                    ticks: {
+                                        color: '#B0B0B0',
+                                        font: { size: 12 }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    charts.push(chart);
+                }
+            }
+
+            // Chart 2: Weakness to Strength (Slide 5)
+            if (slideIndex === 4) {
+                const ctx = document.getElementById('chart2');
+                if (ctx) {
+                    const chart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Average', 'Strike Rate'],
+                            datasets: [
+                                {
+                                    label: 'IPL 2024 (Weakness)',
+                                    data: [10.30, 87.20],
+                                    backgroundColor: '#FF4444',
+                                    borderRadius: 8,
+                                    borderWidth: 2,
+                                    borderColor: '#FF0000'
+                                },
+                                {
+                                    label: 'T20I 2025 (Strength)',
+                                    data: [36.50, 235.50],
+                                    backgroundColor: '#00FF88',
+                                    borderRadius: 8,
+                                    borderWidth: 2,
+                                    borderColor: '#00DD77'
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: {
+                                        color: '#FFFFFF',
+                                        font: { size: 14, weight: 'bold' }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                    ticks: {
+                                        color: '#B0B0B0',
+                                        font: { size: 12 }
+                                    }
+                                },
+                                x: {
+                                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                    ticks: {
+                                        color: '#B0B0B0',
+                                        font: { size: 12, weight: 'bold' }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    charts.push(chart);
+                }
+            }
+        }
+
+        function updateNavigation() {
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+            document.getElementById('navInfo').textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                renderSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderSlide(currentSlide);
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('prevBtn').addEventListener('click', prevSlide);
+        document.getElementById('nextBtn').addEventListener('click', nextSlide);
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Initial Render
+        window.onload = () => renderSlide(0);
+    </script>
+</body>
+
+</html>
